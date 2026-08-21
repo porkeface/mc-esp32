@@ -1,0 +1,6 @@
+# 固件镜像包（走 Release，不入库）
+/firmware/
+# 旧固件备份
+/backup_old_firmware_20260821/
+# 本地构建产物
+/build*/

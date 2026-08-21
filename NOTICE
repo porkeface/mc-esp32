@@ -1,0 +1,21 @@
+ESP32-MC - Attribution and Modification Notice
+================================================
+
+ESP32-MC is a modified work based in part on bareiron:
+https://github.com/p2r3/bareiron
+
+bareiron is distributed under the GNU General Public License,
+Version 3. Copyright in the original portions remains with the
+respective bareiron authors and contributors.
+
+ESP32-MC modifications are Copyright (C) 2026 GYGKHD.
+Major modifications made in 2026 include:
+
+- Arduino ESP32S3 platform integration
+- C++ server, networking, and packet-codec architecture
+- Minecraft Java protocol 775 adaptation
+- WiFi configuration and connection scheduling
+- memory protection and Windows test support
+- changes to terrain, items, mobs, and other game behavior
+
+The combined work is distributed under GNU GPL version 3. See LICENSE.
