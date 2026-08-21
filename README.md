@@ -1,156 +1,96 @@
-# ESP32MC Server
+# ESP32MC
 
-编译！烧录！上电！一个 Minecraft Java 服务器就跑在 ESP32S3 上了。
+> 在 **ESP32-S3** 上跑 Minecraft Java 服务器，协议 26.1.2 / 775（对应 Java 1.21.4）。
 
-进入世界，你可以移动、挖掘、放置、合成，看起来就像一台普通的 MC 服务器。但这一切，竟然运行在一块内存只有 **512KB** 的单片机上。
+[![Release](https://img.shields.io/github/v/release/porkeface/mc-esp32)](https://github.com/porkeface/mc-esp32/releases)
 
-Java 本体都装不进去，它到底是怎么让 Minecraft 客户端连上的？
+---
 
-没开玩笑，这个项目直接实现了 Minecraft 服务端需要的网络协议、数据包处理和基础游戏逻辑。
+## 概述
 
-ESP32MC 主要面向 Arduino ESP32S3，协议版本是 **26.1.2 / 775**。它不只是一个能玩的掌上服务器，更是一个用来学习 Minecraft 服务端底层原理的教学项目。
+本固件让一块 **ESP32-S3**（4MB Flash）成为一台完整的 Minecraft Java 服务器。
+连上游戏后可以移动、挖掘、放置、合成——看起来就像一台普通的 MC 服务器，但这一切运行在一块内存只有 512KB 的单片机上。
 
-## 这个项目能学到什么
+## 硬件要求
 
-我们不会只停留在“把固件烧进去就能玩”。顺着代码往下看，你可以了解：
+| 项目 | 要求 |
+|------|------|
+| 开发板 | ESP32-S3（4MB Flash 及以上） |
+| 烧录接口 | USB 串口（默认 COM9） |
+| 供电 | USB 5V / 电池 |
 
-- Minecraft 客户端怎样与服务器建立连接
-- 服务端怎样接收、拆分和发送网络数据包
-- 数据包长度、包 ID、VarInt、字符串和 Payload 是什么
-- Handshake、Status、Login、Play 等协议状态怎样切换
-- 玩家登录、出生、移动和聊天怎样处理
-- 方块、背包、合成、地形、Mob 和 Tick 怎样运行
-- ESP32S3 怎样在有限内存下保存世界与玩家状态
+## 快速开始
 
-项目尽量使用直接、可追踪的实现。遇到问题时可以顺着数据流找下去，而不是一头扎进层层封装里。
+### 方式一：下载固件刷入（推荐）
 
-当前主线代码以 [code/](code/) 目录为准。
+1. 去 [Releases](https://github.com/porkeface/mc-esp32/releases) 下载最新版 `esp32mc-v1.1.0-firmware.zip`
+2. 解压得到 4 个 `.bin` 文件
+3. 一键烧录（merged.bin 是整包，一条命令全刷）：
 
-## 开源许可与来源
+```bash
+cd arduino-cli/
+./arduino-cli upload -p COM9 --fqbn esp32:esp32:esp32s3 esp32mc-v1.1.0-firmware --input-dir ./firmware/
+```
 
-ESP32MC 是基于 [p2r3/bareiron](https://github.com/p2r3/bareiron) 修改和重构的派生项目。
+或用 ESP32 Flash 下载工具将 `esp32mc_esp32s3_merged.bin` 从地址 `0x0000` 开始烧录。
 
-原始部分的版权归 bareiron 作者和贡献者所有。ESP32MC 的新增与修改部分由 GYGKHD 于 2026 年完成，主要包括：
+4. 上电后，设备创建 WiFi 热点 `ESP32MC-Config`
+5. **手机**连接该热点 → 浏览器自动弹出配网页（或访问 `192.168.4.1`）
+6. 配网：点选 WiFi 名 → 输密码 → 保存
+7. 设备自动连接 WiFi 并启动服务器，客户端进游戏
 
-- 移植到 Arduino ESP32S3 环境
-- 将服务器主体重构为 C++ 类和独立模块
-- 重写网络层与数据包编解码层
-- 适配 Minecraft Java 26.1.2 / 775 协议
-- 增加 WiFi 配网、连接调度、内存保护和 Windows 调试支持
-- 调整地形、物品、生物和其他游戏逻辑
+### 方式二：从源码构建
 
-整个派生项目按照 **GNU General Public License Version 3** 发布。你可以使用、研究、修改和再发布本项目，但再发布时必须继续遵守 GPLv3，并提供相应源码。
+```bash
+# 克隆仓库
+git clone https://github.com/porkeface/mc-esp32.git
+cd mc-esp32
 
-完整许可证见 [LICENSE](LICENSE)，来源和修改声明见 [NOTICE](NOTICE)。
+# 用仓库自带的 arduino-cli 编译
+./arduino-cli/arduino-cli compile --fqbn esp32:esp32:esp32s3 code/
+```
 
-## 项目定位
+## 功能特性
 
-这个项目首先是用来教学和研究 Minecraft 服务端运行机制的，其次才是一台可以实际进入世界游玩的极简服务器。
+- ✅ **网页配网**——手机连热点 `ESP32MC-Config`，点选 WiFi 名、输密码，不需要连电脑
+- ✅ **中文 WiFi 名修复**——ESP-IDF 底层直连，非 ASCII SSID 也能正常连接
+- ✅ **开机自动重连 / 断线重连**
+- ✅ **Minecraft Java 协议 26.1.2 / 775**
+- ✅ **基础游戏逻辑**——移动、挖掘、放置、合成
 
-它不是完整原版服，也不以高并发和插件兼容为目标。相比堆满功能，这里更关心：
+## 仓库结构
 
-- 在 ESP32S3 上把服务器真正跑起来
-- 让协议和游戏逻辑看得见、找得到
-- 方便在课程中拆开讲解和动手实验
-- 出现问题时能直接定位到对应的数据包或逻辑
+```
+mc-esp32/
+├── arduino-cli/              ← arduino-cli 构建工具链
+│   ├── arduino-cli.exe
+│   └── LICENSE.txt
+├── code/                     ← 固件源码（20 个文件）
+│   ├── code.ino              主程序入口
+│   ├── wifi_config.*         WiFi 配网 / 底层直连（中文 SSID 支持）
+│   ├── mc_server.*           Minecraft 服务器核心
+│   ├── packet_codec.*        数据包编解码
+│   ├── game_state.*          游戏状态管理
+│   ├── terrain.*             地形生成
+│   ├── procedures.*          游戏流程逻辑
+│   ├── crafting.*            合成系统
+│   └── registries.*          物品/方块/生物注册表
+├── LICENSE                   ← GPLv3
+├── NOTICE                    ← 版权声明
+└── README.md                 ← 本文件
+```
 
-## 当前能力
+## 固件版本
 
-现在已经实现的内容包括：
+| Release | 代码版本 | 说明 |
+|---------|----------|------|
+| [v1.0.0](https://github.com/porkeface/mc-esp32/releases/tag/mc-esp32-v1.0.0) | 原始版本 | 原作者 GYGKHD 发布的三份附件（原始固件 + 源码 + exe，相互独立） |
+| [v1.1.0](https://github.com/porkeface/mc-esp32/releases/tag/mc-esp32-v1.1.0) | v4 网页配网版 | 当前版本：网页配网、中文 WiFi 修复、底层 ESP-IDF 直连 |
 
-- 玩家登录、出生、移动和聊天
-- 基础区块生成、地形和生物群系
-- 方块放置、破坏和简单流体
-- 背包、基础合成和熔炉相关逻辑
-- 基础 Mob 刷新和部分行为
-- WiFi 连接和持久化保存
-- 串口配网流程
-- Windows 本地调试版
+## 版权与致谢
 
-当前默认配置比较小：
+本项目基于 [bareiron](https://github.com/p2r3/bareiron) 修改，原作者改动由 **GYGKHD** 完成。
+fork 维护者：**porkeface**。
 
-- 最大玩家数：**5**
-- 视距：**2**
-- 默认端口：**25565**
-
-这些值和多数开关都定义在 [code/game_types.h](code/game_types.h)。
-
-## 运行方式
-
-### 在 ESP32S3 上运行
-
-默认入口是 [code/code.ino](code/code.ino)。
-
-1. 使用 Arduino IDE 或兼容的 ESP32 开发环境打开 code/ 目录。
-2. 安装并选择 ESP32S3 对应的开发板。
-3. 选择正确的串口，编译并烧录。
-4. 设备启动后会尝试连接已经保存的 WiFi。
-5. 联网成功后，服务器开始监听 25565 端口。
-6. Minecraft Java 客户端连接设备的 IP 地址。
-
-启动时，串口会输出网络状态、IP 地址和服务器信息，方便排查问题。
-
-### WiFi 配置
-
-当前使用串口 AT 命令完成配网，相关代码在 [code/wifi_config.cpp](code/wifi_config.cpp)。
-
-1. 打开串口监视器。
-2. 发送 **#WIFI_UART_CFG#** 进入配网模式。
-3. 发送 **AT+HELP** 查看帮助。
-4. 扫描 WiFi、填写密码并保存。
-
-常用命令：
-
-~~~text
-AT+WSCAN
-AT+WSET="<ssid>","<password>"
-AT+WSAVE
-AT+WINFO?
-AT+WEXIT
-~~~
-
-代码里也保留了 BOOT 按键触发的配置模式入口。
-
-### 在 Windows 上本地调试
-
-没有 ESP32 开发板也可以运行和学习。仓库提供了 Windows 调试入口，可以先在电脑上验证协议与游戏逻辑：
-
-- 构建脚本：[code/win/build_win.bat](code/win/build_win.bat)
-- 入口文件：[code/win/win_main.cpp](code/win/win_main.cpp)
-
-构建脚本会在首次运行时自动准备 w64devkit，然后编译并启动本地版本服务器。
-
-## 代码目录
-
-主要代码位于 code/：
-
-- [code/code.ino](code/code.ino)：Arduino 入口，初始化串口、WiFi、LED 和主循环
-- [code/network_layer.cpp](code/network_layer.cpp)：ESP32 网络连接和数据收发
-- [code/packet_codec.cpp](code/packet_codec.cpp)：Minecraft 数据包编解码
-- [code/mc_server.cpp](code/mc_server.cpp)：连接管理、协议状态机和服务器主体
-- [code/procedures.cpp](code/procedures.cpp)：玩家行为、方块交互、Mob 和 Tick
-- [code/terrain.cpp](code/terrain.cpp)：地形、区块和基础结构生成
-- [code/crafting.cpp](code/crafting.cpp)：合成和熔炉逻辑
-- [code/game_state.cpp](code/game_state.cpp)：全局游戏状态
-- [code/game_types.h](code/game_types.h)：主要常量、开关和数据结构
-- [code/registries.cpp](code/registries.cpp)：协议注册表和静态数据
-- [code/wifi_config.cpp](code/wifi_config.cpp)：WiFi 保存和串口配网
-
-辅助目录：
-
-- [code/win/](code/win/)：Windows 调试版
-- [Template/](Template/)：最初的工程模板
-- [EP1/](EP1/)：EP1 教学内容对应的代码
-
-## 开发说明
-
-- 当前主线代码以 code/ 为准。
-- registries.cpp 和 registries.h 体积较大，主要保存协议相关的静态数据。
-- 仓库中包含构建产物和调试文件，学习代码时建议先从 code.ino、network_layer.cpp、packet_codec.cpp 和 mc_server.cpp 看起。
-- 很多设计是为了节省资源和方便教学，并不追求常见大型服务端的完整抽象。
-
-## 致谢
-
-- 原始项目：[p2r3/bareiron](https://github.com/p2r3/bareiron)
-- 原始部分版权归 bareiron 作者和贡献者所有
-- ESP32MC 新增与修改部分：GYGKHD，2026 年
+本软件为自由软件，遵循 GNU General Public License v3.0 发布。
+详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
