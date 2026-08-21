@@ -19,3 +19,19 @@ Major modifications made in 2026 include:
 - changes to terrain, items, mobs, and other game behavior
 
 The combined work is distributed under GNU GPL version 3. See LICENSE.
+
+------------------------------------------------------------------------
+
+Additional modifications in this repository are Copyright (C) 2026
+porkeface. This is a fork of ESP32-MC, maintained at:
+https://github.com/porkeface/mc-esp32
+
+Major modifications made by porkeface include:
+
+- web-based WiFi configuration (hotspot "ESP32MC-Config", tap-to-fill)
+- Chinese / UTF-8 SSID support via raw ESP-IDF connection
+- automatic reconnect on boot and after WiFi drop
+- firmware packaging and release management
+
+All original copyright and license notices above are preserved. The
+combined work remains licensed under GNU GPL version 3. See LICENSE.
