@@ -23,7 +23,7 @@ The combined work is distributed under GNU GPL version 3. See LICENSE.
 ------------------------------------------------------------------------
 
 Additional modifications in this repository are Copyright (C) 2026
-porkeface. This is a fork of ESP32-MC, maintained at:
+porkeface. This repository is a derived copy of ESP32-MC:
 https://github.com/porkeface/mc-esp32
 
 Major modifications made by porkeface include:

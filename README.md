@@ -16,7 +16,7 @@
 | 项目 | 要求 |
 |------|------|
 | 开发板 | ESP32-S3（4MB Flash 及以上） |
-| 烧录接口 | USB 串口（默认 COM9） |
+| 烧录接口 | USB 串口（端口号以电脑实际识别为准） |
 | 供电 | USB 5V / 电池 |
 
 ## 快速开始
@@ -30,14 +30,16 @@
 ```bash
 # 方式一：arduino-cli（先编译一个草图以获得烧录上下文）
 arduino-cli compile --fqbn esp32:esp32:esp32s3 code/
-arduino-cli upload -p COM9 --fqbn esp32:esp32:esp32s3 code/ --input-dir <解压后的固件目录>
+arduino-cli upload -p <你的串口号> --fqbn esp32:esp32:esp32s3 code/ --input-dir <解压后的固件目录>
 
 # 方式二：esptool 直接刷 merged.bin（推荐，最简单）
-esptool.py --port COM9 write_flash 0x0 esp32mc_esp32s3_merged.bin
+esptool.py --port <你的串口号> write_flash 0x0 esp32mc_esp32s3_merged.bin
+
+# 注：<你的串口号> 以电脑设备管理器识别为准（如 COM3 / COM5 / COM9，每台电脑都不同）
 ```
 
 4. 上电后，设备创建 WiFi 热点 `ESP32MC-Config`
-5. **手机**连接该热点 → 浏览器自动弹出配网页（或访问 `192.168.4.1`）
+5. **手机**连接该热点 → 浏览器访问 `192.168.4.1`（部分手机可能自动弹出配网页）
 6. 配网：点选 WiFi 名 → 输密码 → 保存
 7. 设备自动连接 WiFi 并启动服务器，客户端进游戏
 
@@ -48,8 +50,8 @@ esptool.py --port COM9 write_flash 0x0 esp32mc_esp32s3_merged.bin
 git clone https://github.com/porkeface/mc-esp32.git
 cd mc-esp32
 
-# 用仓库自带的 arduino-cli 编译
-./arduino-cli/arduino-cli compile --fqbn esp32:esp32:esp32s3 code/
+# 用仓库自带的 arduino-cli 编译（仓库附带的为 Windows 版）
+./arduino-cli/arduino-cli.exe compile --fqbn esp32:esp32:esp32s3 code/
 ```
 
 ## 功能特性
@@ -91,8 +93,8 @@ mc-esp32/
 
 ## 版权与致谢
 
-本项目基于 [bareiron](https://github.com/p2r3/bareiron) 修改，原作者改动由 **GYGKHD** 完成。
-fork 维护者：**porkeface**。
+本项目代码基于 [bareiron](https://github.com/p2r3/bareiron) 修改，原作者改动由 **GYGKHD** 完成。
+本仓库为 ESP32-MC 的派生副本，由 **porkeface** 整理并发布。
 
 本软件为自由软件，遵循 GNU General Public License v3.0 发布。
 详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
