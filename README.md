@@ -25,14 +25,16 @@
 
 1. 去 [Releases](https://github.com/porkeface/mc-esp32/releases) 下载最新版 `esp32mc-v1.1.0-firmware.zip`
 2. 解压得到 4 个 `.bin` 文件
-3. 一键烧录（merged.bin 是整包，一条命令全刷）：
+3. 一键烧录整包（`merged.bin` 是完整 4MB 镜像，从 `0x0000` 开始刷，一条命令全搞定）：
 
 ```bash
-cd arduino-cli/
-./arduino-cli upload -p COM9 --fqbn esp32:esp32:esp32s3 esp32mc-v1.1.0-firmware --input-dir ./firmware/
-```
+# 方式一：arduino-cli（先编译一个草图以获得烧录上下文）
+arduino-cli compile --fqbn esp32:esp32:esp32s3 code/
+arduino-cli upload -p COM9 --fqbn esp32:esp32:esp32s3 code/ --input-dir <解压后的固件目录>
 
-或用 ESP32 Flash 下载工具将 `esp32mc_esp32s3_merged.bin` 从地址 `0x0000` 开始烧录。
+# 方式二：esptool 直接刷 merged.bin（推荐，最简单）
+esptool.py --port COM9 write_flash 0x0 esp32mc_esp32s3_merged.bin
+```
 
 4. 上电后，设备创建 WiFi 热点 `ESP32MC-Config`
 5. **手机**连接该热点 → 浏览器自动弹出配网页（或访问 `192.168.4.1`）
