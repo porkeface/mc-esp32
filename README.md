@@ -88,12 +88,13 @@ mc-esp32/
 
 | Release | 代码版本 | 说明 |
 |---------|----------|------|
-| [v1.0.0](https://github.com/porkeface/mc-esp32/releases/tag/mc-esp32-v1.0.0) | 原始版本 | 原作者 GYGKHD 发布的三份附件（原始固件 + 源码 + exe，相互独立） |
+| [v1.0.0](https://github.com/porkeface/mc-esp32/releases/tag/mc-esp32-v1.0.0) | 原始版本 | GYGKHD 发布的三份附件（原始固件 + 源码 + exe，相互独立） |
 | [v1.1.0](https://github.com/porkeface/mc-esp32/releases/tag/mc-esp32-v1.1.0) | v4 网页配网版 | 当前版本：网页配网、中文 WiFi 修复、底层 ESP-IDF 直连 |
 
 ## 版权与致谢
 
-本项目代码基于 [bareiron](https://github.com/p2r3/bareiron) 修改，原作者改动由 **GYGKHD** 完成。
+原始项目：[bareiron](https://github.com/p2r3/bareiron)（GPLv3）。
+[ESP32-MC](https://github.com/GYGKHD/ESP32-MC) 由 **GYGKHD** 基于 bareiron 修改而来。
 本仓库为 ESP32-MC 的派生副本，由 **porkeface** 整理并发布。
 
 本软件为自由软件，遵循 GNU General Public License v3.0 发布。
